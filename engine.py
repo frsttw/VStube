@@ -7,10 +7,13 @@ import os
 import queue
 import subprocess
 import threading
+import html
+import re
+import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
-VERSION = "3.3.0"
+VERSION = "3.4.1"
 VIDEO_QUALITIES = ("Best available", "Up to 2160p (4K)", "Up to 1440p", "Up to 1080p", "Up to 720p", "Up to 480p", "Up to 360p")
 AUDIO_FORMATS = ("MP3", "M4A")
 DEFAULTS = {"mode": "video", "video_quality": "Up to 1080p", "audio_format": "MP3",
@@ -92,6 +95,40 @@ def build_command(ytdlp: str, ffmpeg: str, urls: list[str], destination: Path,
     return command + ["--"] + urls
 
 
+def prepare_kvs_command(command: list[str]) -> list[str]:
+    """Resolve KVS player pages whose renamed flashvars defeat yt-dlp's generic extractor."""
+    try:
+        separator = command.index("--")
+    except ValueError:
+        return command
+    urls = command[separator + 1:]
+    resolved = list(urls)
+    headers = []
+    for index, source in enumerate(urls):
+        parsed = urlsplit(source)
+        if parsed.hostname != "x-video.tube" and not (parsed.hostname or "").endswith(".x-video.tube"):
+            continue
+        try:
+            request = urllib.request.Request(source, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(request, timeout=20) as response:
+                page = response.read().decode("utf-8", "replace")
+                cookies = response.headers.get_all("Set-Cookie") or []
+            match = re.search(r"video_url\s*:\s*['\"]([^'\"]+)['\"]", page, re.IGNORECASE)
+            if not match:
+                continue
+            media_url = html.unescape(match.group(1))
+            resolved[index] = media_url
+            cookie_values = [value.split(";", 1)[0] for value in cookies if "=" in value]
+            headers.extend(["--referer", source])
+            if cookie_values:
+                headers.extend(["--add-header", "Cookie: " + "; ".join(cookie_values)])
+        except (OSError, ValueError, UnicodeError):
+            continue
+    if resolved == urls:
+        return command
+    return command[:separator] + headers + ["--"] + resolved
+
+
 class DownloadJob:
     def __init__(self, command: list[str], events: queue.Queue):
         self.command, self.events = command, events
@@ -123,10 +160,11 @@ class DownloadJob:
         try:
             if self.cancelled.is_set():
                 return
+            command = prepare_kvs_command(self.command)
             env = os.environ.copy()
-            env["PATH"] = str(Path(self.command[0]).parent) + os.pathsep + env.get("PATH", "")
+            env["PATH"] = str(Path(command[0]).parent) + os.pathsep + env.get("PATH", "")
             with self._lock:
-                self.process = subprocess.Popen(self.command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                self.process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     text=True, encoding="utf-8", errors="replace", env=env,
                     creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
             if self.cancelled.is_set():

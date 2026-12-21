@@ -2,6 +2,11 @@
 
 All notable Vsy ytd changes are documented in this file.
 
+## [3.4.1] - 2026-12-21
+
+- Updated the bundled `yt-dlp` nightly with current fixes for modern KVS video players.
+- Rebuilt the Windows installer and refreshed the backup copy.
+
 ## [3.3.0] - 2026-08-29
 
 - Added persistent `yt-dlp` history to ignore repeated videos on pages with duplicate items.

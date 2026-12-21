@@ -1,5 +1,5 @@
 #define MyAppName "Vsy ytd"
-#define MyAppVersion "3.3.0"
+#define MyAppVersion "3.4.1"
 #define MyAppPublisher "frsttw"
 #define MyAppExeName "Vsy ytd.exe"
 

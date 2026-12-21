@@ -7,7 +7,7 @@
 
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-7c4dff?style=for-the-badge&logo=windows11&logoColor=white">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.13-a866ff?style=for-the-badge&logo=python&logoColor=white">
-  <img alt="Version" src="https://img.shields.io/badge/version-3.3.0-40e0d0?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-3.4.1-40e0d0?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-f4f4f5?style=for-the-badge">
 
   <br><br>
