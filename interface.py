@@ -1,4 +1,4 @@
-"""Visual components for Vsy ytd."""
+"""Visual components for VSY Video Downloader."""
 import tkinter as tk
 from tkinter import ttk
 from pathlib import Path
@@ -7,9 +7,9 @@ import webbrowser
 
 from engine import VERSION, VIDEO_QUALITIES, AUDIO_FORMATS
 
-BG, CARD, FIELD = "#1b1a20", "#141318", "#201e26"
-TEXT, MUTED, BORDER = "#f1edf7", "#aaa3b5", "#36313f"
-PURPLE, CYAN = "#b478ef", "#67ddcb"
+BG, CARD, FIELD = "#10090d", "#190f15", "#26151d"
+TEXT, MUTED, BORDER = "#f8edf0", "#c6adb5", "#50303b"
+PURPLE, CYAN = "#ff6179", "#ff97a7"
 
 
 class Interface:
@@ -29,16 +29,17 @@ class Interface:
         self.option_add("*Font", "{Segoe UI} 10")
         self.option_add("*TCombobox*Listbox.background", FIELD)
         self.option_add("*TCombobox*Listbox.foreground", TEXT)
-        self.option_add("*TCombobox*Listbox.selectBackground", "#513272")
+        self.option_add("*TCombobox*Listbox.selectBackground", "#792638")
         s = ttk.Style(self)
         s.theme_use("clam")
-        s.configure("TButton", background=BG, foreground=TEXT, bordercolor=BORDER,
+        s.configure("TButton", background=FIELD, foreground=TEXT, bordercolor=BORDER,
                     lightcolor=BORDER, darkcolor=BORDER, padding=(15, 8), font=("Segoe UI", 10), focuscolor=PURPLE)
-        s.map("TButton", background=[("disabled", BG), ("pressed", "#3b2b4c"), ("active", "#302937")],
+        s.map("TButton", background=[("disabled", BG), ("pressed", "#682235"), ("active", "#49202d")],
               foreground=[("disabled", "#756e80")])
-        s.configure("Accent.TButton", background="#8950be", bordercolor="#a566dc", foreground="white", font=("Segoe UI", 10, "bold"))
-        s.map("Accent.TButton", background=[("disabled", "#39303f"), ("pressed", "#693991"), ("active", "#a365d8")])
-        s.configure("Selected.TButton", background="#30223e", foreground="#d5afff", bordercolor=PURPLE)
+        s.configure("Accent.TButton", background="#bc304d", bordercolor=PURPLE, foreground="white", font=("Segoe UI", 10, "bold"))
+        s.map("Accent.TButton", background=[("disabled", BORDER), ("pressed", "#842238"), ("active", "#e34b65")])
+        s.configure("Selected.TButton", background="#542030", foreground="#ffb4c0", bordercolor=PURPLE,
+                    lightcolor=PURPLE, darkcolor=PURPLE)
         s.configure("TEntry", fieldbackground=FIELD, foreground=TEXT, insertcolor=PURPLE, bordercolor=BORDER,
                     lightcolor=BORDER, darkcolor=BORDER, padding=8)
         s.configure("TCombobox", fieldbackground=FIELD, background=FIELD, foreground=TEXT, arrowcolor=PURPLE,
@@ -49,12 +50,12 @@ class Interface:
             s.configure(name, background=CARD, foreground=TEXT, indicatorbackground=FIELD,
                         indicatorforeground=PURPLE, font=("Segoe UI", 10), padding=3)
             s.map(name, background=[("active", CARD)], foreground=[("disabled", "#756e80")],
-                  indicatorbackground=[("selected", "#8950be")])
+                  indicatorbackground=[("selected", "#bc304d")])
         s.configure("Horizontal.TProgressbar", troughcolor=FIELD, background=PURPLE,
                     lightcolor=PURPLE, darkcolor=PURPLE, bordercolor=FIELD, thickness=5)
         s.configure("Vertical.TScrollbar", background=BORDER, troughcolor=CARD, arrowcolor=MUTED,
                     bordercolor=CARD, lightcolor=BORDER, darkcolor=BORDER)
-        s.map("Vertical.TScrollbar", background=[("active", "#685475"), ("!active", BORDER)])
+        s.map("Vertical.TScrollbar", background=[("active", PURPLE), ("!active", BORDER)])
         s.layout("Vertical.TScrollbar", [("Vertical.Scrollbar.trough", {"sticky": "ns", "children": [
             ("Vertical.Scrollbar.thumb", {"expand": "1", "sticky": "nswe"})]})])
 
@@ -63,13 +64,13 @@ class Interface:
         root = tk.Frame(self, bg=BG)
         root.pack(fill="both", expand=True, padx=30, pady=22)
         header = tk.Frame(root, bg=BG)
-        header.pack(fill="x", pady=(0, 20))
+        header.pack(fill="x", pady=(0, 8))
         asset = Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "assets" / "vstube-icon.png"
         if asset.exists():
             photo = tk.PhotoImage(file=str(asset))
             self.brand_icon = photo.subsample(max(1, photo.width() // 48))
             tk.Label(header, image=self.brand_icon, bg=BG).pack(side="left", padx=(0, 12))
-        self._label(header, "Vsy ytd", 25, bold=True).pack(side="left")
+        self._label(header, "VSY Video Downloader", 25, bold=True).pack(side="left")
         nav = tk.Frame(header, bg=BG)
         nav.pack(side="right", pady=8)
         self.nav = {}
@@ -78,6 +79,9 @@ class Interface:
             button.pack(side="left", padx=(6, 0))
             self.nav[key] = button
 
+        self.nav_indicator = tk.Canvas(root, height=5, bg=BG, highlightthickness=0)
+        self.nav_indicator.pack(fill="x", pady=(0, 18))
+        self._indicator_job = None
         self.page_host = tk.Frame(root, bg=BG)
         self.page_host.pack(fill="both", expand=True)
         self.page_host.rowconfigure(0, weight=1)
@@ -85,8 +89,9 @@ class Interface:
         self.pages = {}
         for key in self.nav:
             page = tk.Frame(self.page_host, bg=BG)
-            page.grid(row=0, column=0, sticky="nsew")
+            page.place(x=0, y=0, relwidth=1, relheight=1)
             self.pages[key] = page
+        self._page_job = None
         self.inputs = []
         self._downloads_page()
         self._settings_page()
@@ -114,7 +119,7 @@ class Interface:
         self.site_mark.pack(side="right", padx=(0, 20))
         self.site_mark.bind("<Button-1>", lambda _event: webbrowser.open("https://frstt.dev"))
         self.site_mark.bind("<Enter>", lambda _event: self.site_mark.configure(fg=CYAN))
-        self.site_mark.bind("<Leave>", lambda _event: self.site_mark.configure(fg="#88749b"))
+        self.site_mark.bind("<Leave>", lambda _event: self.site_mark.configure(fg="#c6adb5"))
         self.show_page("downloads")
 
     def _intro(self, parent, title, subtitle):
@@ -154,7 +159,7 @@ class Interface:
         textrow = tk.Frame(links, bg=CARD)
         textrow.pack(fill="both", expand=True)
         self.urls = tk.Text(textrow, height=3, width=25, wrap="word", undo=True, font=("Segoe UI", 11),
-                            bg=FIELD, fg=TEXT, insertbackground=PURPLE, selectbackground="#533670",
+                            bg=FIELD, fg=TEXT, insertbackground=PURPLE, selectbackground="#792638",
                             relief="flat", highlightthickness=1, highlightbackground=BORDER, highlightcolor=PURPLE,
                             padx=12, pady=10)
         scroll = ttk.Scrollbar(textrow, command=self.urls.yview)
@@ -216,7 +221,7 @@ class Interface:
 
     def _about_page(self):
         page = self.pages["about"]
-        self._intro(page, "Simple outside. Complete inside.", "Vsy ytd  •  " + VERSION)
+        self._intro(page, "About", "VSY Video Downloader  •  " + VERSION)
         outer, inner = self._card(page)
         outer.pack(fill="x")
         for title, description in (("Video and audio, without the hassle", "A local interface for yt-dlp, FFmpeg, FFprobe, and Deno."),
@@ -232,7 +237,46 @@ class Interface:
         site.bind("<Leave>", lambda _event: site.configure(fg=CYAN))
 
     def show_page(self, key):
-        self.pages[key].tkraise()
+        previous = getattr(self, "current_page", None)
+        if self._page_job:
+            self.after_cancel(self._page_job)
+            self._page_job = None
+        page = self.pages[key]
+        page.place_configure(x=0)
+        page.tkraise()
         self.current_page = key
         for name, button in self.nav.items():
             button.configure(style="Selected.TButton" if name == key else "TButton")
+        self._animate_navigation(key)
+        if previous and previous != key:
+            self._animate_page(page)
+
+    def _animate_page(self, page):
+        def frame(step):
+            offset = round(12 * (1 - step / 7) ** 3)
+            page.place_configure(x=offset)
+            self._page_job = self.after(16, frame, step + 1) if step < 7 else None
+
+        frame(0)
+
+    def _animate_navigation(self, key):
+        if self._indicator_job:
+            self.after_cancel(self._indicator_job)
+        index = list(self.nav).index(key)
+
+        def draw(step=0):
+            width = max(self.nav_indicator.winfo_width(), 1)
+            target = width * (index + 1) / len(self.nav)
+            start = getattr(self, "_indicator_position", target) if step == 0 else self._indicator_start
+            if step == 0:
+                self._indicator_start = start
+            fraction = 1 - (1 - step / 8) ** 3
+            position = start + (target - start) * fraction
+            self._indicator_position = position
+            self.nav_indicator.delete("all")
+            self.nav_indicator.create_rectangle(0, 2, width, 4, fill=BORDER, outline="")
+            self.nav_indicator.create_rectangle(max(0, position - width / len(self.nav)), 1,
+                                                position, 4, fill=PURPLE, outline="")
+            self._indicator_job = self.after(16, draw, step + 1) if step < 8 else None
+
+        self._indicator_job = self.after_idle(draw)

@@ -1,22 +1,22 @@
 <div align="center">
-  <img src="assets/vstube-icon.png" width="128" alt="Vsy ytd icon">
+  <img src="assets/vstube-icon.png" width="128" alt="VSY Video Downloader icon">
 
-  # Vsy ytd
+  # VSY Video Downloader
 
   Download videos and extract audio with an elegant, fast, fully local interface.
 
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-7c4dff?style=for-the-badge&logo=windows11&logoColor=white">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.13-a866ff?style=for-the-badge&logo=python&logoColor=white">
-  <img alt="Version" src="https://img.shields.io/badge/version-3.4.1-40e0d0?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-3.5.0-40e0d0?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-f4f4f5?style=for-the-badge">
 
   <br><br>
-  <a href="https://github.com/frsttw/VStube/releases/latest/download/Vsy-ytd-Setup.exe"><strong>⬇ Download Vsy ytd for Windows</strong></a>
+  <a href="https://github.com/frsttw/VStube/releases/latest/download/Vsy-ytd-Setup.exe"><strong>⬇ Download VSY Video Downloader for Windows</strong></a>
 </div>
 
 ## About
 
-**Vsy ytd** turns `yt-dlp` and FFmpeg into a focused desktop workflow. Paste a link, choose video or audio, set the quality, and download without opening a terminal.
+**VSY Video Downloader** turns `yt-dlp` and FFmpeg into a focused desktop workflow. Paste a link, choose video or audio, set the quality, and download without opening a terminal.
 
 ## Highlights
 
@@ -35,7 +35,7 @@
 ## How to use
 
 1. Download `Vsy-ytd-Setup.exe` from the Releases page.
-2. Open Vsy ytd from the Start menu.
+2. Open VSY Video Downloader from the Start menu.
 3. Paste one or more links, one per line.
 4. Choose video or audio and set the quality.
 5. Select a destination folder and click **Download now** (or press `Ctrl+Enter`).
@@ -80,7 +80,7 @@ Install Python 3.13, PyInstaller, Inno Setup 6, and the tools listed above. Then
 .\build.ps1
 ```
 
-The script updates the bundled tools, runs the application tests, creates `dist\Vsy ytd.exe`, and generates `installer\Vsy-ytd-Setup.exe`.
+The script updates the bundled tools, runs the application tests, creates `dist\VSY Video Downloader.exe`, and generates `installer\Vsy-ytd-Setup.exe`.
 
 Run the complete test suite with:
 
@@ -92,9 +92,9 @@ The integration test creates synthetic media with FFmpeg and serves it only on l
 
 ## Privacy and responsible use
 
-Vsy ytd does not run its own server, require an account, or collect telemetry. It connects to the sites represented by the links you provide. Folder, format, quality, and other preferences are stored locally; the activity log stays in the current session.
+VSY Video Downloader does not run its own server, require an account, or collect telemetry. It connects to the sites represented by the links you provide. Folder, format, quality, and other preferences are stored locally; the activity log stays in the current session.
 
-Use Vsy ytd only for content you own, content in the public domain, or content you are authorized to download. The application does not bypass protections or access private content.
+Use VSY Video Downloader only for content you own, content in the public domain, or content you are authorized to download. The application does not bypass protections or access private content.
 
 ---
 

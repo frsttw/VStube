@@ -2,6 +2,16 @@
 
 All notable Vsy ytd changes are documented in this file.
 
+## [3.5.0] - 2026-12-26
+
+- Refreshed the dark interface with coral accents inspired by FrsttBoost.
+- Added smooth page transitions and an animated navigation indicator.
+
+## [3.4.2] - 2026-12-21
+
+- Removed the site-specific player fallback that set cookies across a download batch.
+- Clarified the error shown when the downloader cannot read a site's player configuration.
+
 ## [3.4.1] - 2026-12-21
 
 - Updated the bundled `yt-dlp` nightly with current fixes for modern KVS video players.

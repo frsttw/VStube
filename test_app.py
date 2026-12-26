@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import app
 from engine import (DEFAULTS, DownloadJob, build_command, download_archive_path,
-                    parse_urls, read_settings, write_settings)
+                    download_error_message, parse_urls, read_settings, write_settings)
 
 
 class SettingsTests(unittest.TestCase):
@@ -62,6 +62,11 @@ class CommandTests(unittest.TestCase):
 
 
 class WorkerTests(unittest.TestCase):
+    def test_player_extraction_error_message(self):
+        message = download_error_message("[generic] Unable to extract flashvars; please report this issue")
+        self.assertIn("could not read this site's video player", message)
+        self.assertEqual(download_error_message("HTTP Error 404: Not Found"), "HTTP Error 404: Not Found")
+
     def run_job(self, script):
         events = queue.Queue()
         job = DownloadJob([sys.executable, '-u', '-c', script], events)

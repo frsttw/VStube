@@ -12,10 +12,10 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 
 from engine import (DownloadJob, VERSION, read_settings, write_settings, parse_urls,
-                    build_command, download_archive_path)
+                    build_command, download_archive_path, download_error_message)
 from interface import Interface, PURPLE, BORDER
 
-APP_NAME = "Vsy ytd"
+APP_NAME = "VSY Video Downloader"
 # Keep the configuration location stable across application renames.
 SETTINGS_DIR = Path(os.environ.get("APPDATA", str(Path.home()))) / "VStube"
 SETTINGS_FILE = SETTINGS_DIR / "config.json"
@@ -267,7 +267,7 @@ class DownloaderApp(Interface, tk.Tk):
             self.show_page("activity")
             if not self.closing:
                 messagebox.showerror(APP_NAME, "The download could not be completed.\n\n" +
-                    (error or "Check the Activity log."), parent=self)
+                    download_error_message(error), parent=self)
         self.job = None
         if self.closing:
             self.destroy()

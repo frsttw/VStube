@@ -1,14 +1,14 @@
-#define MyAppName "Vsy ytd"
-#define MyAppVersion "3.4.1"
+#define MyAppName "VSY Video Downloader"
+#define MyAppVersion "3.5.0"
 #define MyAppPublisher "frsttw"
-#define MyAppExeName "Vsy ytd.exe"
+#define MyAppExeName "VSY Video Downloader.exe"
 
 [Setup]
 AppId={{75EE8DFB-12E8-45B1-8A86-A8E0431EC8A9}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\Vsy ytd
+DefaultDirName={localappdata}\Programs\Vsy ytd
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=installer
